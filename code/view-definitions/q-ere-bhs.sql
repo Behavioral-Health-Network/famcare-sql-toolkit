@@ -5,10 +5,7 @@ Category: View Definitions
 See docs/view-definitions/q-ere-bhs.md for full documentation.
 */
 
-USE BEHAVHEALT_LIVE;
-GO
-
--- ALTER VIEW .DBO.Q_ERE_BHS AS
+-- ALTER VIEW DBO.Q_ERE_BHS AS
 SELECT EREBHS.ID,
 	EREBHS.DOCSERNO,
 	EREBHS.TIEDENROLLMENT,
