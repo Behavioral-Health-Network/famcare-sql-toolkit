@@ -5,7 +5,7 @@ Category: View Definitions
 See docs/view-definitions/q-ere-all-housing-status.md for full documentation.
 */
 
--- ALTER VIEW dbo.Q_ERE_ALL_HOUSING_STATUS AS
+-- ALTER VIEW DBO.Q_ERE_ALL_HOUSING_STATUS AS
 SELECT EREHOUSE.ID,
 	EREHOUSE.DOCSERNO,
 	CAST(EREHOUSE.VISITDT AS DATE) AS [VISIT_DATE],
