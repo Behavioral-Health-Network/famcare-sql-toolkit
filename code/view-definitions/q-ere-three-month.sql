@@ -5,10 +5,7 @@ Category: View Definitions
 See docs/view-definitions/q-ere-three-month.md for full documentation.
 */
 
-USE BEHAVHEALT_LIVE;
-GO
-
--- ALTER VIEW .DBO.Q_ERE_THREE_MONTH AS
+-- ALTER VIEW DBO.Q_ERE_THREE_MONTH AS
 SELECT ERETHREEM.ID,
 	ERETHREEM.DOCSERNO,
 	ERETHREEM.TIEDENROLLMENT,
