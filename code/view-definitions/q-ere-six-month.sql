@@ -5,10 +5,7 @@ Category: View Definitions
 See docs/view-definitions/q-ere-six-month.md for full documentation.
 */
 
-USE BEHAVHEALT_LIVE;
-GO
-
--- ALTER VIEW .DBO.Q_ERE_SIX_MONTH AS
+-- ALTER VIEW DBO.Q_ERE_SIX_MONTH AS
 SELECT ERESIXM.ID,
 	ERESIXM.DOCSERNO,
 	ERESIXM.TIEDENROLLMENT,

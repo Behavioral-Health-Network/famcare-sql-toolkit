@@ -5,10 +5,7 @@ Category: View Definitions
 See docs/view-definitions/q-ere-ihna.md for full documentation.
 */
 
-USE BEHAVHEALT_LIVE;
-GO
-
--- ALTER VIEW .DBO.Q_ERE_IHNA AS
+-- ALTER VIEW DBO.Q_ERE_IHNA AS
 SELECT IHNA.ID,
 	IHNA.DOCSERNO,
 	IHNA.TIEDENROLLMENT,

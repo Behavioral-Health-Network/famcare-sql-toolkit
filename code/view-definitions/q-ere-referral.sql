@@ -5,10 +5,7 @@ Category: View Definitions
 See docs/view-definitions/q-ere-referral.md for full documentation.
 */
 
-USE BEHAVHEALT_LIVE;
-GO
-
--- ALTER VIEW dbo.Q_ERE_REFERRAL AS
+-- ALTER VIEW DBO.Q_ERE_REFERRAL AS
 SELECT EREREF.ID,
 EREREF.DOCSERNO,
 EREREF.TIEDENROLLMENT,
