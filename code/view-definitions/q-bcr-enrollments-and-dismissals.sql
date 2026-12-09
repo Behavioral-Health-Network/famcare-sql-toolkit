@@ -5,10 +5,7 @@ Category: View Definitions
 See docs/view-definitions/q-bcr-enrollments-and-dismissals.md for full documentation.
 */
 
-USE BEHAVHEALT_LIVE;
-GO
-
---ALTER VIEW dbo.Q_BCR_ENROLLMENTS_AND_DISMISSALS AS
+--ALTER VIEW DBO.Q_BCR_ENROLLMENTS_AND_DISMISSALS AS
 WITH [BCR_REF] AS (
 	SELECT BENROLL.CLIENT_NUMBER,
 		BENROLL.CLIENT_LAST,
