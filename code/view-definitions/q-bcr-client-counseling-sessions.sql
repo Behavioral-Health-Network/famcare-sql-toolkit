@@ -5,9 +5,6 @@ Category: View Definitions
 See docs/view-definitions/q-bcr-client-counseling-sessions.md for full documentation.
 */
 
-USE BEHAVHEALT_LIVE;
-GO
-
 SELECT BCC.ID,
 	BCC.DOCSERNO,
 	BCC.TIEDENROLLMENT,
