@@ -5,10 +5,7 @@ Category: View Definitions
 See docs/view-definitions/q-bcr-pathclient-enrollments.md for full documentation.
 */
 
-USE BEHAVHEALT_LIVE;
-GO
-
--- ALTER VIEW dbo.Q_BCR_PATHCLIENT_ENROLLMENTS AS
+-- ALTER VIEW DBO.Q_BCR_PATHCLIENT_ENROLLMENTS AS
 SELECT C.CLIENT_NUMBER,
 	C.CLIENT_LAST,
 	C.CLIENT_FIRST,
