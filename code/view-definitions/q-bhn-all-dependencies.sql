@@ -5,9 +5,6 @@ Category: View Definitions
 See docs/view-definitions/q-bhn-all-dependencies.md for full documentation.
 */
 
-USE BEHAVHEALT_LIVE;
-GO
-
 --ALTER VIEW dbo.Q_BHN_ALL_DEPENDENCIES AS
 
 -- 1. Saved Query Dependencies
