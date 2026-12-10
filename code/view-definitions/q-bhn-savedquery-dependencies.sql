@@ -5,9 +5,6 @@ Category: View Definitions
 See docs/view-definitions/q-bhn-savedquery-dependencies.md for full documentation.
 */
 
-USE BEHAVHEALT_LIVE;
-GO
-
 --ALTER VIEW dbo.Q_BHN_SAVEDQUERY_DEPENDENCIES AS
 WITH [FILTERED] AS (
 	SELECT
@@ -17,7 +14,7 @@ WITH [FILTERED] AS (
 		cleaned_sql = LTRIM(RTRIM(
 			REPLACE(REPLACE(CAST(QuerySQL AS varchar(max)), CHAR(10), ' '), CHAR(13), ' ')
 		))
-	FROM SAVEDQUERIES
+	FROM DBO.SAVEDQUERIES
 	WHERE
 		QUERYNAME LIKE '[[]Exception Reports]%' OR
 		QUERYNAME LIKE '[[]Compliance Reports]%' OR
@@ -170,8 +167,8 @@ SELECT DISTINCT
 		WHEN QUERYNAME LIKE '%YERE%' THEN 'single'
 		WHEN QUERYNAME LIKE '%COMPLEX CARE%' THEN 'single'
 		WHEN QUERYNAME LIKE '%BCR%' THEN 'single'
-		WHEN QUERYNAME LIKE '%ERE%' THEN 'single'
-		WHEN QUERYNAME LIKE '%LINCS%' THEN 'single'
+		WHEN QUERYNAME LIKE '%ERE%'
+			AND QUERYNAME NOT LIKE '%YERE%' THEN 'single'
 		-- If no program acronym appears, it is an all-program asset
 		ELSE 'all'
 	END AS [PROGRAM_SCOPE],
@@ -180,8 +177,8 @@ SELECT DISTINCT
 		WHEN QUERYNAME LIKE '%YERE%' THEN 'yere'
 		WHEN QUERYNAME LIKE '%COMPLEX CARE%' THEN 'complex-care'
 		WHEN QUERYNAME LIKE '%BCR%' THEN 'bcr'
-		WHEN QUERYNAME LIKE '%ERE%' THEN 'ere'
-		WHEN QUERYNAME LIKE '%LINCS%' THEN 'lincs'
+		WHEN QUERYNAME LIKE '%ERE%'
+			AND QUERYNAME NOT LIKE '%YERE%' THEN 'ere'
 		-- If program_scope = all, programs must be empty
 		ELSE ''
 	END AS [PROGRAMS]
