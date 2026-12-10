@@ -5,9 +5,6 @@ Category: View Definitions
 See docs/view-definitions/q-bhn-full-dependency-lineage.md for full documentation.
 */
 
-USE BEHAVHEALT_LIVE;
-GO
-
 /* 
 -----------------------------------------------------------------------------------------
 ROOT VS. HOP EXPLANATION
@@ -28,7 +25,7 @@ complete dependency chains while preserving the identity of the original asset.
 -----------------------------------------------------------------------------------------
 */
 
-ALTER VIEW dbo.Q_BHN_FULL_DEPENDENCY_LINEAGE AS
+ALTER VIEW DBO.Q_BHN_FULL_DEPENDENCY_LINEAGE AS
 WITH [RECURSIVE_DEPS] AS (
 	-- Level 1: direct dependencies from unified view
 
@@ -62,7 +59,7 @@ dependency hop.
 		NORMALIZED_OBJECT = D.NORMALIZED_OBJECT,
 
 		LINEAGE_LEVEL     = 1
-	FROM dbo.Q_BHN_ALL_DEPENDENCIES AS [D]
+	FROM DBO.Q_BHN_ALL_DEPENDENCIES AS [D]
 
 	UNION ALL
 
@@ -97,7 +94,7 @@ Recursion continues until:
 
 		LINEAGE_LEVEL     = R.LINEAGE_LEVEL + 1
 	FROM RECURSIVE_DEPS AS [R]
-	JOIN dbo.Q_BHN_ALL_DEPENDENCIES AS [D]
+	JOIN DBO.Q_BHN_ALL_DEPENDENCIES AS [D]
 		ON D.source_type = 'SQL_OBJECT'
 	   AND D.source_name = R.NORMALIZED_OBJECT
 	WHERE R.LINEAGE_LEVEL < 10  -- safety cap
