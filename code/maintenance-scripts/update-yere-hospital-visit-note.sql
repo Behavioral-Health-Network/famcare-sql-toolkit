@@ -1,0 +1,149 @@
+/*
+Script Name: update-yere-hospital-visit-note.sql  
+Category: Maintenance Scripts  
+
+See docs/maintenance-scripts/update-yere-hospital-visit-note.md for full documentation.
+*/
+
+
+-- create working table
+SELECT *
+INTO DBO.YERE_BULK_UPDATE_HOSPITALVISITNOTE
+FROM (
+SELECT 
+ YHVN.CLIENTNUMBER,
+ YHVN.DOCSERNO,
+ YHVN.VISITDT, 
+ YHVN.TIEDENROLLMENT,
+ YHVN.NO_HOSP_VISIT_REASON,
+ YHVN.OTHER_REASON_NOT_FTF,
+ YHVN.HOSP_VISIT_NO_REASON,
+ CASE WHEN YHVN.NO_HOSP_VISIT_REASON = 'Client Already Discharged By The Time Outreach Worker Got To The Hospital' THEN '008'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'ERE Staff Otherwise Unable To Meet Client' THEN '003'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'ERE Staff Out Of Office And Unable To Respond' THEN '006'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'Hospital Staff Indicated A Visit Was Not Recommended' THEN '014'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'Hospital Staff Indicated Visit Was Not Recommended' THEN '014'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'Hospital Staff Would Not Let ERE Meet With Patient' THEN '014'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'Other' THEN '004'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'Outreaching Another Client' THEN '005'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'Outreaching Another Youth' THEN '005'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'OW On PTO/Leave' THEN '006'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'OW Unable To Respond To Referral In-Person, But Scheduled To Meet With Client In-Person Within 48 hours Of Referral' THEN '007'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'OW Unable To Respond To Referral In-Person, But Scheduled To Meet With Youth In-Person Within 48 hours Of Referral' THEN '007'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'OW Went To The Hospital, But Client Had Already Been Discharged' THEN '008'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'OW Went To The Hospital, But Youth Had Already Been Discharged' THEN '008'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'Referral Is A Reconnect' THEN '009'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'Referral Originally Considered Ineligible' THEN '011'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'Referral Received After Hours' THEN '002'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'Referral Received At Or Too Close To The Time Of Discharge' THEN '012'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'Referral Received Outside Of Program Business Hours' THEN '002'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'Referral Received Within 30 Minutes Of Discharge' THEN '012'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'Referral Was Received After Hours Or Youth Was Discharged By The Next Business Day' THEN '002'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'Staff Out Of Office Or Unable To Schedule A Visit' THEN '006'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'Tried To Meet With Client, But They Were Unable To Engage (Medicated, etc.)' THEN '013'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'Tried To Meet With Client, But They Were Unable To Engage (Medicated, Psychosis, Unavailable)' THEN '013'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'Tried To Meet With Youth, But They Were Unable To Engage (Medicated, Psychosis, Unavailable)' THEN '013'
+  WHEN YHVN.NO_HOSP_VISIT_REASON = 'Unable To Meet With Client Because Actively Outreaching Another Patient' THEN '005'
+  ELSE 'NO MATCH!' END AS [BACKDATED_HOSP_VISIT_NO_REASON]
+FROM PWYEREHospitalVisitNote AS [YHVN]
+WHERE YHVN.DOCREVNO = ' 0 '
+AND YHVN.YERE_VISIT_HOSP = 'No'
+AND YHVN.HOSP_VISIT_NO_REASON IS NULL
+) AS [X]
+;
+
+-- back up affected rows
+SELECT YHVN.*
+INTO DBO.YERE_HOSPITALVISITNOTE_BACKUP_20261214
+FROM PWYEREHospitalVisitNote AS [YHVN]
+INNER JOIN DBO.YERE_BULK_UPDATE_HOSPITALVISITNOTE AS [W]
+    ON W.CLIENTNUMBER = YHVN.CLIENTNUMBER
+   AND W.DOCSERNO = YHVN.DOCSERNO
+WHERE YHVN.DOCREVNO = ' 0 '
+;
+
+-- bulk update
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+  UPDATE YHVN
+    SET 
+        YHVN.HOSP_VISIT_NO_REASON = W.BACKDATED_HOSP_VISIT_NO_REASON,
+        YHVN.VISITDT = CAST(GETDATE() AS DATE),
+        YHVN.VISITTM = CONVERT(VARCHAR(8), GETDATE(), 108),
+        YHVN.USERID = 'rob-margherio'
+    FROM PWYEREHospitalVisitNote AS [YHVN]
+  INNER JOIN DBO.YERE_BULK_UPDATE_HOSPITALVISITNOTE AS [W]
+   ON W.CLIENTNUMBER = YHVN.CLIENTNUMBER
+    AND W.DOCSERNO = YHVN.DOCSERNO
+ WHERE YHVN.DOCREVNO = ' 0 ';
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+
+    SELECT 
+        ERROR_NUMBER() AS [ErrorNumber],
+        ERROR_MESSAGE() AS [ErrorMessage],
+        ERROR_LINE() AS [ErrorLine];
+END CATCH;
+
+-- validate No Reasons (should be zero)
+SELECT 
+ YHVN.CLIENTNUMBER,
+ YHVN.DOCSERNO,
+ YHVN.VISITDT, 
+ YHVN.TIEDENROLLMENT,
+ YHVN.NO_HOSP_VISIT_REASON,
+ YHVN.OTHER_REASON_NOT_FTF,
+ YHVN.HOSP_VISIT_NO_REASON,
+ W.BACKDATED_HOSP_VISIT_NO_REASON
+FROM PWYEREHospitalVisitNote AS [YHVN]
+  INNER JOIN DBO.YERE_BULK_UPDATE_HOSPITALVISITNOTE AS [W]
+   ON W.CLIENTNUMBER = YHVN.CLIENTNUMBER
+    AND W.DOCSERNO = YHVN.DOCSERNO
+WHERE YHVN.DOCREVNO = ' 0 '
+AND YHVN.HOSP_VISIT_NO_REASON != W.BACKDATED_HOSP_VISIT_NO_REASON;
+
+-- VALIDATE AGAIN - Checking Descriptions by New Master Table Reasons
+
+SELECT 
+ YHVN.CLIENTNUMBER,
+ YHVN.DOCSERNO,
+ YHVN.VISITDT, 
+ YHVN.TIEDENROLLMENT,
+ YHVN.NO_HOSP_VISIT_REASON,
+ YHVN.OTHER_REASON_NOT_FTF,
+ YHVN.HOSP_VISIT_NO_REASON,
+ HVNR.[DESCRIPTION],
+ W.BACKDATED_HOSP_VISIT_NO_REASON
+FROM PWYEREHospitalVisitNote AS [YHVN]
+  INNER JOIN DBO.YERE_BULK_UPDATE_HOSPITALVISITNOTE AS [W]
+   ON W.CLIENTNUMBER = YHVN.CLIENTNUMBER
+    AND W.DOCSERNO = YHVN.DOCSERNO
+     LEFT JOIN (SELECT * FROM hosp_visit_no_reasons_BASE WHERE DOCREVNO = ' 0 ' AND ProviderList LIKE '%|100013|%') AS [HVNR]
+      ON YHVN.HOSP_VISIT_NO_REASON = HVNR.CODE
+WHERE YHVN.DOCREVNO = ' 0 '
+AND YHVN.HOSP_VISIT_NO_REASON IS NOT NULL
+;
+
+-- VALIDATE AGAIN - Checking Description Counts by New Master Table Reasons
+
+SELECT 
+ YHVN.HOSP_VISIT_NO_REASON,
+ HVNR.[DESCRIPTION],
+ W.BACKDATED_HOSP_VISIT_NO_REASON,
+ COUNT(*) 
+FROM PWYEREHospitalVisitNote AS [YHVN]
+  INNER JOIN DBO.YERE_BULK_UPDATE_HOSPITALVISITNOTE AS [W]
+   ON W.CLIENTNUMBER = YHVN.CLIENTNUMBER
+    AND W.DOCSERNO = YHVN.DOCSERNO
+     LEFT JOIN (SELECT * FROM hosp_visit_no_reasons_BASE WHERE DOCREVNO = ' 0 ' AND ProviderList LIKE '%|100013|%') AS [HVNR]
+      ON YHVN.HOSP_VISIT_NO_REASON = HVNR.CODE
+WHERE YHVN.DOCREVNO = ' 0 '
+AND YHVN.HOSP_VISIT_NO_REASON IS NOT NULL
+GROUP BY YHVN.HOSP_VISIT_NO_REASON,
+ HVNR.[DESCRIPTION],
+ W.BACKDATED_HOSP_VISIT_NO_REASON
+ ;
