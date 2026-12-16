@@ -2,11 +2,8 @@
 Report Name: Complex Care BEACN Bench Date Validation Exceptions View Definition
 Category: View Definitions
 
-See docs/view-definitions/complex-care-beacn-bench-date-validation.md for full documentation.
+See docs/view-definitions/q-complex-care-beacn-bench-date-validation.md for full documentation.
 */
-
-USE BEHAVHEALT_LIVE;
-GO
 
 --ALTER VIEW dbo.Q_COMPLEX_CARE_BEACN_BENCH_DATE_VALIDATION AS
 SELECT
@@ -29,8 +26,8 @@ SELECT
 	X.EX_PSYCH_EVAL,
 	X.EX_TEAM_ASSIGNMENT,
 	X.EXCEPTION_SUMMARY
-FROM Q_COMPLEX_CARE_MERCY_BEACN_BENCHMARKS AS [B]
-INNER JOIN Q_CLIENT_BHN AS [C]
+FROM DBO.Q_COMPLEX_CARE_MERCY_BEACN_BENCHMARKS AS [B]
+INNER JOIN DBO.Q_CLIENT_BHN AS [C]
 	ON C.CLIENT_NUMBER = B.CLIENT_NUMBER
 CROSS APPLY (
 	SELECT

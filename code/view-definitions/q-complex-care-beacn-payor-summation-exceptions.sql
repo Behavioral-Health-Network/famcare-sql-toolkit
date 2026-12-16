@@ -5,6 +5,7 @@ Category: View Definitions
 See docs/view-definitions/q-complex-care-beacn-payor-summation-exceptions.md for full documentation.
 */
 
+-- ALTER VIEW DBO.Q_COMPLEX_CARE_BEACN_PAYOR_SUMMATION_EXCEPTIONS AS
 WITH [ENROLLMENTS] AS (
 	SELECT
 		CENROLL.CLIENT_NUMBER,

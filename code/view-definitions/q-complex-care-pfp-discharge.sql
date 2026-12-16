@@ -5,9 +5,6 @@ Category: View Definitions
 See docs/view-definitions/q-complex-care-pfp-discharge.md for full documentation.
 */
 
-USE BEHAVHEALT_LIVE;
-GO
-
 --ALTER VIEW DBO.Q_COMPLEX_CARE_PFP_DISCHARGE AS
 SELECT PFPDISCHARGE.ID, 
 	PFPDISCHARGE.DOCSERNO, 
